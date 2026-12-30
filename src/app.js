@@ -15,6 +15,7 @@ const esc = (value) =>
       ],
   );
 let patchRead = 0, configRead = 0;
+const checkedFindings = new Set();
 let report = null,
   patchFiles = [],
   config,
@@ -95,7 +96,7 @@ function renderFindings() {
               const itemButton = items.length > 1
                 ? `<button type="button" class="copy-checklist-btn" data-copy-finding="${esc(f.id)}" aria-describedby="finding-title-${i}">Copy item</button>`
                 : "";
-              return `<article class="finding" data-finding-id="${esc(f.id)}" tabindex="-1" aria-labelledby="finding-sev-${i} finding-title-${i}"><div class="finding-top"><span id="finding-sev-${i}" class="severity ${f.severity}">${f.severity.toUpperCase()}</span><button type="button" data-finding="${esc(f.id)}" class="path-button" aria-controls="diff">${esc(f.path)}${f.line == null ? "" : `:${f.line}`} <span aria-hidden="true">›</span></button></div><h4 id="finding-title-${i}">${esc(f.title)}</h4><p>${esc(f.reason)}</p><div class="finding-actions"><label class="check-action"><input type="checkbox"><span>${esc(f.action)}</span></label>${itemButton}</div></article>`;
+              return `<article class="finding" data-finding-id="${esc(f.id)}" tabindex="-1" aria-labelledby="finding-sev-${i} finding-title-${i}"><div class="finding-top"><span id="finding-sev-${i}" class="severity ${f.severity}">${f.severity.toUpperCase()}</span><button type="button" data-finding="${esc(f.id)}" class="path-button" aria-controls="diff">${esc(f.path)}${f.line == null ? "" : `:${f.line}`} <span aria-hidden="true">›</span></button></div><h4 id="finding-title-${i}">${esc(f.title)}</h4><p>${esc(f.reason)}</p><div class="finding-actions"><label class="check-action"><input type="checkbox" data-check="${esc(f.id)}"${checkedFindings.has(f.id) ? " checked" : ""}><span>${esc(f.action)}</span></label>${itemButton}</div></article>`;
             })
             .join("");
           return `<section class="finding-group" data-rule-group="${esc(rule)}"><div class="finding-group-header"><div class="finding-group-meta"><code id="finding-group-${groupIndex}" class="finding-rule">${esc(rule)}</code><span class="finding-group-count">${items.length}</span></div><button type="button" class="copy-checklist-btn" data-copy-group="${esc(rule)}" aria-describedby="finding-group-${groupIndex}">Copy checklist</button></div>${cards}</section>`;
@@ -113,6 +114,7 @@ function resetFilters() {
   $("ruleFilter").value = "all";
 }
 function showError(error) {
+  checkedFindings.clear();
   report = null;
   patchFiles = [];
   visibleFindings = [];
@@ -161,6 +163,7 @@ async function openSharedReview() {
   }
 }
 function showReport() {
+  checkedFindings.clear();
   $("results").hidden = false;
   const { summary } = report;
   if (hotfixDemo) {
@@ -241,7 +244,7 @@ function announceCopy(message) {
 async function copyFindingChecklist(button, items, label, idleLabel) {
   if (!items.length) return;
   try {
-    await navigator.clipboard.writeText(toChecklistMarkdown(items, label));
+    await navigator.clipboard.writeText(toChecklistMarkdown(items, label, checkedFindings));
     markCopyState(button, true, idleLabel);
     announceCopy(`Copied ${items.length} ${items.length === 1 ? "prompt" : "prompts"} for ${label}.`);
   } catch {
@@ -249,6 +252,12 @@ async function copyFindingChecklist(button, items, label, idleLabel) {
     announceCopy("Clipboard unavailable. Use Markdown download instead.");
   }
 }
+$("findings").onchange = ({ target }) => {
+  const id = target.dataset.check;
+  if (!id) return;
+  if (target.checked) checkedFindings.add(id);
+  else checkedFindings.delete(id);
+};
 $("findings").onclick = (event) => {
   const groupButton = event.target.closest?.("[data-copy-group]");
   if (groupButton) {
@@ -358,6 +367,7 @@ $("clear").onclick = () => {
   resetFilters();
   $("ruleFilter").innerHTML = ruleOptionsHtml([]);
   for (const id of ["error", "warnings", "stats", "resultTitle", "resultSubtitle"]) $(id).replaceChildren();
+  checkedFindings.clear();
   report = null;
   patchFiles = [];
   visibleFindings = [];

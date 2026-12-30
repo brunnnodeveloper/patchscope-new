@@ -20,7 +20,7 @@ export function groupFindingsByRule(findings) {
   return [...groups].map(([rule, items]) => ({ rule, findings: items }));
 }
 
-export function findingMarkdown(finding, line = finding.line) {
+export function findingMarkdown(finding, line = finding.line, checked = false) {
   return [
     `### ${markdownText(finding.title)}`,
     "",
@@ -28,15 +28,15 @@ export function findingMarkdown(finding, line = finding.line) {
     "",
     markdownText(finding.reason),
     "",
-    `- [ ] ${markdownText(finding.action)}`,
+    `- [${checked ? "x" : " "}] ${markdownText(finding.action)}`,
     "",
   ];
 }
 
-export function toChecklistMarkdown(findings, label) {
+export function toChecklistMarkdown(findings, label, checkedIds) {
   if (!findings.length) return "";
   const heading = label ?? findings[0].rule;
   const lines = [`## ${markdownLiteral(heading)} (${findings.length})`, ""];
-  for (const finding of findings) lines.push(...findingMarkdown(finding));
+  for (const finding of findings) lines.push(...findingMarkdown(finding, finding.line, checkedIds?.has(finding.id)));
   return lines.join("\n").trimEnd() + "\n";
 }

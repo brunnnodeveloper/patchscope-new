@@ -207,6 +207,8 @@ On the first visit, the service worker caches the static app for later offline r
 
 When review results are open and focus is outside text inputs, press `j` or `k` to jump between findings, `/` to focus the search box, and `Esc` to reset active filters. Each rule group also has a **Copy checklist** button to copy just that category as a GitHub PR checklist.
 
+Checked items survive filter changes. **Copy checklist** and **Copy item** include the visible selection and its check marks. Marks stay in memory until you clear or replace the review. Shared links and full reports omit them.
+
 ## Rules
 
 Run `patchscope --list-rules` to print every rule ID with its default severity and a short description. Add `--format json` for the same list as JSON. The command needs no repository or diff. Pass these IDs to `--only` or `--skip` to choose the rules of one scan.

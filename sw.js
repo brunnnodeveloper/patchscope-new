@@ -25,19 +25,27 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
   const key = request.mode === "navigate" && homePaths.has(url.pathname) ? home : url.href;
   if (!assets.includes(key)) return;
-  event.respondWith((async () => {
-    const cache = await caches.open(cacheName);
-    try {
-      const response = await fetch(request);
-      if (response.ok) {
-        await cache.put(key, response.clone());
-        return response;
-      }
-      return await cache.match(key) ?? response;
-    } catch (error) {
-      const cached = await cache.match(key);
-      if (cached) return cached;
-      throw error;
-    }
-  })());
+  event.respondWith(loadAsset(request, key));
 });
+
+async function loadAsset(request, key) {
+  let response;
+  try {
+    response = await fetch(request);
+  } catch (error) {
+    const cached = await cachedAsset(key);
+    if (cached) return cached;
+    throw error;
+  }
+  if (!response.ok) return await cachedAsset(key) ?? response;
+  await caches.open(cacheName)
+    .then((cache) => cache.put(key, response.clone()))
+    .catch(() => undefined);
+  return response;
+}
+
+function cachedAsset(key) {
+  return caches.open(cacheName)
+    .then((cache) => cache.match(key))
+    .catch(() => undefined);
+}

@@ -147,6 +147,16 @@ test("Workbench Copy checklist copies a rule group or single item and handles cl
   const firstFindingId = html.match(/data-copy-finding="([^"]+)"/)?.[1];
   assert.ok(firstFindingId, "Multi-finding rule group renders per-item copy buttons");
 
+  const list = getElementById("findings");
+  const toggle = (checked) => list.onchange({ target: { dataset: { check: firstFindingId }, checked } });
+  toggle(true);
+  const search = getElementById("search");
+  search.value = "no-such-result";
+  search.oninput();
+  assert.ok(!list.innerHTML.includes("data-check="));
+  getElementById("clearFilters").onclick();
+  assert.ok(list.innerHTML.includes(`data-check="${firstFindingId}" checked`));
+
   const makeMockButton = (attrs, text) => {
     const state = new Map();
     return {
@@ -168,6 +178,8 @@ test("Workbench Copy checklist copies a rule group or single item and handles cl
 
   assert.match(copiedText, /^## <code>sql-injection<\/code> \(2\)\n/);
   assert.ok(!copiedText.includes("dynamic-code"));
+  assert.equal(copiedText.match(/^- \[x\]/gm)?.length, 1);
+  assert.equal(copiedText.match(/^- \[ \]/gm)?.length, 1);
   assert.equal(groupButton.textContent, "Copied");
   assert.equal(groupButton.hasAttribute("data-copied"), true);
   assert.equal(groupButton.disabled, false);
@@ -194,6 +206,13 @@ test("Workbench Copy checklist copies a rule group or single item and handles cl
   await Promise.resolve();
   assert.match(copiedText, /^## <code>sql-injection<\/code> \(1\)\n/);
   assert.equal(itemButton.textContent, "Copied");
+  assert.match(copiedText, /^- \[x\]/m);
+  toggle(false);
+  search.oninput();
+  assert.ok(!list.innerHTML.includes('" checked>'));
+  toggle(true);
+  getElementById("analyze").onclick();
+  assert.ok(!list.innerHTML.includes('" checked>'));
 
   // Clipboard rejection shows Copy failed without disabling the button for retry.
   shouldFailClipboard = true;

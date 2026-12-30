@@ -4,6 +4,7 @@ export function filterFindings(findings, { query = "", severity = "all", rule = 
   return findings.filter((finding) => {
     if (severity !== "all" && finding.severity !== severity) return false;
     if (rule !== "all" && finding.rule !== rule) return false;
+    if (!terms.length) return true;
     const text = [finding.path, finding.rule, finding.title, finding.reason, finding.action].join("\n").toLowerCase();
     return terms.every((term) => text.includes(term));
   });
