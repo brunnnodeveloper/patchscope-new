@@ -144,6 +144,26 @@ Local analysis has no telemetry. An explicit `--cache` stores one local report f
 | PR and base policy on GitHub.com | contents read, pull-requests read |
 | PR with comment | contents read, pull-requests write |
 
+### Review regressions in your own repository
+
+Before merging a contribution, review the proposed diff against your team's policy. For a public PR in a repository you maintain, `--repo` identifies the repository and `--pr` selects the pull request. See the [GitHub Action guide](docs/github-action.md) for checks that run during review. Keep the workflow read-only and use trusted code from the base branch.
+
+For local review, run these examples from a checkout of this fork with the indicated Git history available.
+
+```bash
+# Check the net change since the twentieth first-parent ancestor.
+node bin/patchscope.js scan --range HEAD~20..HEAD --fail-on high
+
+# Show severity totals and up to three files to review first on main.
+node bin/patchscope.js scan --range main~50..main --summary-only
+```
+
+A range compares two snapshots. A change introduced and reverted between them can disappear from the diff. For ongoing coverage, run checks on each PR and retain the results according to your team's privacy policy. A shallow checkout may lack the required ancestors.
+
+Use `--fail-on high` to return exit code 2 for high or critical findings while keeping lower-severity findings visible. Use `--only` for a focused follow-up. It changes the active rules and can change the exit status. Keep the full policy in the required CI check. A finding calls for human review. Its severity alone cannot establish impact or eligibility for a security advisory.
+
+PatchScope reviews changed lines with limited context. For broader coverage, use [Semgrep](https://semgrep.dev/docs/) for source analysis across your checkout and [Gitleaks](https://github.com/gitleaks/gitleaks) for secret checks across available Git history. Follow the [security policy](SECURITY.md) for private reporting and omit live credentials from examples.
+
 ## Configuration
 
 Repository scans automatically load `.patchscoperc.json` from the repository root. Use `--config PATH` for an explicit policy, including scans of saved patches or stdin. Import the same JSON in the Workbench with **Load config**.
