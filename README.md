@@ -164,6 +164,20 @@ Use `--fail-on high` to return exit code 2 for high or critical findings while k
 
 PatchScope reviews changed lines with limited context. For broader coverage, use [Semgrep](https://semgrep.dev/docs/) for source analysis across your checkout and [Gitleaks](https://github.com/gitleaks/gitleaks) for secret checks across available Git history. Follow the [security policy](SECURITY.md) for private reporting and omit live credentials from examples.
 
+### Triage a review finding
+
+1. **Check the revision.** In a private JSON or Markdown report, record the rule ID, commit and `file:line` when available. Open that revision and read the surrounding function and tests. Redacted reports omit the original location.
+2. **Document the expected behavior.** Record where the data comes from, how the application validates it and which operation uses it. Explain why the control fits that operation. A helper name alone cannot establish safety. Link relevant Semgrep or CodeQL results from your team's CI if available.
+3. **Verify the control.** In an isolated test with synthetic inputs and mocked dependencies, check that an allowed case succeeds and a rejected case leaves state unchanged. Record expected and observed outcomes.
+
+| Finding | Handling |
+| --- | --- |
+| Credentials or private keys | Keep values out of reports. Git history can show when a value appeared. Only the issuer can confirm its status. Ask the owner to revoke or rotate suspected exposures promptly. Never try the credential. |
+| Application logic | Keep a regression test for the expected validation or authorization decision. Use a mock to assert that rejected input causes no external operation. |
+| GitHub Actions | Compare the workflow's declared and effective permissions with the job's needs. Keep untrusted changes isolated from privileged jobs and secrets. Use read-only test workflows with synthetic events. |
+
+Record the decision privately as **needs context**, **false positive** or **confirmed issue**. Include the rationale, remaining uncertainty and next owner. For a confirmed issue, document impact and follow the affected project's private disclosure process. For a fix, link the regression test and the revision that passed it.
+
 ## Configuration
 
 Repository scans automatically load `.patchscoperc.json` from the repository root. Use `--config PATH` for an explicit policy, including scans of saved patches or stdin. Import the same JSON in the Workbench with **Load config**.
