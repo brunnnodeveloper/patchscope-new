@@ -23,7 +23,7 @@ Use [privacy controls](docs/privacy-controls.md) before distributing reports. Re
 
 ## Unattended workbench
 
-Select **Lock** beside **Clear**, then enter the same temporary four-digit PIN twice. Unlocking restores the current review. The PIN lives only in this page's memory. Use a disposable PIN. Browsers may warn before leaving, but reloading or closing the tab ends the lock and can discard unsaved work.
+Select **Lock** beside **Clear**, then enter the same temporary four-digit PIN twice. Unlocking restores the current review and starts a two-minute idle timer by default. Choose three minutes or manual only during setup. Select Lock again for immediate protection. Turn off the timer when entering the PIN to unlock. Keyboard, pointer and scroll activity from remote desktop software also counts as activity. Suspended tabs check elapsed time on return. The PIN lives only in this page's memory. Use a disposable PIN. Browsers may warn before leaving, but reloading or closing the tab ends the lock and can discard unsaved work.
 
 This guard prevents accidental interaction. Anyone controlling the device can bypass it. Lock the operating system to protect GitHub, Actions, other tabs and saved files.
 

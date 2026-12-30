@@ -21,7 +21,14 @@ test("a locked review ignores cancel, drops and incorrect PINs until unlocked", 
     removeEventListener(type) { delete handlers[type]; },
   };
   const source = readFileSync(new URL("../src/review-lock.js", import.meta.url), "utf8");
-  runInNewContext(source, { document, window: document });
+  let now = 1000;
+  let scheduled;
+  runInNewContext(source, {
+    document, window: document, Date: { now: () => now },
+    setTimeout(fn) { scheduled = fn; },
+    clearTimeout() { scheduled = undefined; },
+  });
+  getElementById("idleMinutes").value = "2";
   elements.lockReview.onclick();
   const submit = () => form.onsubmit(new Event("submit"));
   pin.value = "0123";
@@ -44,5 +51,23 @@ test("a locked review ignores cancel, drops and incorrect PINs until unlocked", 
   submit();
   assert.equal(dialog.open, false);
   assert.equal(handlers.beforeunload, undefined);
+  now += 90_000;
+  handlers.pointermove({ isTrusted: true });
+  now += 30_000;
+  scheduled();
+  assert.equal(dialog.open, false);
+  now += 90_000;
+  scheduled();
+  assert.ok(dialog.open);
+  pin.value = "0123";
+  submit();
+  now += 121_000;
+  handlers.visibilitychange();
+  assert.ok(dialog.open);
+  elements.endLock.checked = true;
+  pin.value = "0123";
+  submit();
+  assert.equal(scheduled, undefined);
+  assert.equal(dialog.open, false);
   assert.equal(pin.value, "");
 });

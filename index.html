@@ -233,9 +233,17 @@
     <dialog id="reviewLock" aria-labelledby="lockTitle" aria-describedby="lockHelp">
       <form method="dialog" autocomplete="off">
         <h2 id="lockTitle">Lock this tab</h2>
-        <p id="lockHelp">Choose a temporary 4-digit PIN. This prevents accidental edits. Reloading ends the lock and can discard your work. GitHub stays accessible.</p>
+        <p id="lockHelp">Choose a temporary 4-digit PIN. Lock now and automatically after unlocking. Reloading ends protection and may discard work. GitHub stays accessible.</p>
         <label>PIN <input id="reviewPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required autofocus></label>
         <label id="repeatLabel">Repeat PIN <input id="repeatPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></label>
+        <label id="idleLabel">Auto-lock after unlocking
+          <select id="idleMinutes">
+            <option value="2">2 minutes idle</option>
+            <option value="3">3 minutes idle</option>
+            <option value="0">Manual lock only</option>
+          </select>
+        </label>
+        <label id="endLabel" hidden><span><input type="checkbox" id="endLock"> Turn off auto-lock on unlock</span></label>
         <p id="lockError" role="alert"></p>
         <div class="export-actions">
           <button type="button" id="cancelLock">Cancel</button>
