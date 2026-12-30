@@ -20,3 +20,11 @@ PatchScope signals are bounded heuristics. Paths supplied to the CLI are explici
 ## Report handling
 
 Use [privacy controls](docs/privacy-controls.md) before distributing reports. Redaction retains counts, rule IDs, severity and relationships between findings. A distinctive combination can still identify a project. Links are unencrypted and cannot be revoked. The generated PR workflow is read-only by default. Existing installations need a manual review.
+
+## Unattended workbench
+
+Select **Lock** beside **Clear**, then enter the same temporary four-digit PIN twice. Unlocking restores the current review. The PIN lives only in this page's memory. Use a disposable PIN. Browsers may warn before leaving, but reloading or closing the tab ends the lock and can discard unsaved work.
+
+This guard prevents accidental interaction. Anyone controlling the device can bypass it. Lock the operating system to protect GitHub, Actions, other tabs and saved files.
+
+The workbench uses no session cookies. Its service worker omits credentials when caching or refreshing static assets. Initial navigation and requests outside the worker remain subject to browser and hosting policies. This page cannot inspect GitHub session cookies or detect credential-stealing malware.

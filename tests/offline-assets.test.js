@@ -47,3 +47,12 @@ test("the worker ignores unrelated URLs, other origins and POST requests", () =>
     assert.equal(requestAsset(unavailable, unavailable, path), undefined);
   assert.equal(requestAsset(unavailable, unavailable, "src/app.js", "POST"), undefined);
 });
+
+test("workbench asset refreshes omit cookies", async () => {
+  const refresh = async (_, options) => {
+    assert.equal(options.credentials, "omit");
+    return new Response("fresh");
+  };
+  const response = await requestAsset(refresh, unavailable, "src/review-lock.js");
+  assert.equal(await response.text(), "fresh");
+});

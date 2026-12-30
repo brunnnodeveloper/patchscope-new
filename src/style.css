@@ -1165,7 +1165,7 @@ html[data-theme="dark"] .finding:focus-visible { background: #181924; }
 html[data-theme="dark"] .diff-line.is-target { background: #2a2450; outline-color: #8a7df5; }
 html[data-theme="dark"] :is(.diff-line.is-target > span, .diff-line.is-target > b, .diff-line.is-target > code) { color: #f0ecff; }
 
-#shareDialog {
+#reviewLock, #shareDialog {
   width: min(42rem, 94vw);
   max-height: 90dvh;
   border: 1px solid var(--line);
@@ -1174,7 +1174,7 @@ html[data-theme="dark"] :is(.diff-line.is-target > span, .diff-line.is-target > 
   color: inherit;
   background: #fff;
 }
-html[data-theme="dark"] #shareDialog { background: #242335; }
+html[data-theme="dark"] :is(#reviewLock, #shareDialog) { background: #242335; }
 #shareDialog::backdrop { background: rgb(20 20 32 / 55%); }
 #sharePreview {
   max-height: 35dvh;
@@ -1185,3 +1185,11 @@ html[data-theme="dark"] #shareDialog { background: #242335; }
   overflow-wrap: anywhere;
 }
 #shareDialog .export-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+.input-panel .panel-title > div { flex-wrap: wrap; justify-content: flex-end; }
+#reviewLock { width: min(23rem, 94vw); }
+#reviewLock::backdrop { background: #191926; }
+#reviewLock label:not([hidden]) { display: grid; gap: .35rem; margin-block: .75rem; }
+#reviewLock input { font-size: 1.1rem; letter-spacing: .4rem; padding: .55rem; min-width: 0; }
+#reviewLock button[hidden] { display: none; }
+#reviewLock button { padding: .6rem 1rem; border-radius: .5rem; }

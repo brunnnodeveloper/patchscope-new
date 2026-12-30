@@ -5,13 +5,13 @@ const assets = [
   "./src/engine.js", "./src/config.js", "./src/change-risk.js", "./src/dependencies.js",
   "./src/cloud-exposure.js", "./src/unpinned-dependencies.js", "./src/regex-backtracking.js",
   "./src/markdown.js", "./src/review-context.js", "./src/sarif.js", "./src/share.js",
-  "./src/findings-filter.js", "./src/redact.js",
+  "./src/findings-filter.js", "./src/redact.js", "./src/review-lock.js",
 ].map((path) => new URL(path, self.registration.scope).href);
 const home = assets[0];
 const homePaths = new Set([new URL(home).pathname, new URL("index.html", home).pathname]);
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(cacheName).then((cache) => cache.addAll(assets)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(cacheName).then((cache) => cache.addAll(assets.map((url) => new Request(url, { credentials: "omit" })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {
@@ -31,7 +31,7 @@ self.addEventListener("fetch", (event) => {
 async function loadAsset(request, key) {
   let response;
   try {
-    response = await fetch(request);
+    response = await fetch(request, { credentials: "omit" });
   } catch (error) {
     const cached = await cachedAsset(key);
     if (cached) return cached;
