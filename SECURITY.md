@@ -16,3 +16,7 @@ Email **contato@brunnodev.store** with the affected version, a minimal synthetic
 - **Outputs.** Findings omit source snippets and matched credential literals. Paths and suppression reasons are still report data and may be sensitive. PR Markdown renders these values as escaped code text and limits comment and summary sizes. JSON and SARIF consumers should treat strings as untrusted. Review reports before sharing them.
 
 PatchScope signals are bounded heuristics. Paths supplied to the CLI are explicit grants. Avoid parent components and symbolic links. Use a private, trusted cache directory and runner. Patch paths are labels only. Inputs are limited to 2 MB, 500 files, and 60,000 lines. The PR Action compares parsed totals with GitHub metadata and checks the base and head revision before posting. Treat omitted context and binary files as requiring source review. If a real credential was exposed, revoke or rotate it through the provider.
+
+## Report handling
+
+Use [privacy controls](docs/privacy-controls.md) before distributing reports. Redaction retains counts, rule IDs, severity and relationships between findings. A distinctive combination can still identify a project. Links are unencrypted and cannot be revoked. The generated PR workflow is read-only by default. Existing installations need a manual review.
